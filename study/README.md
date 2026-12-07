@@ -1,6 +1,6 @@
 # Magnetic strip calibration
 
-These programs calibrate reading designs on the experimental points in Fig. 6 of Yan, Abbasi and Reis. The article and the digitized measurements are available from the original source and are excluded from this distribution. Outputs contain aggregate quantities only.
+These programs calibrate reading designs on the experimental points in Fig. 6 of Yan, Abbasi and Reis. The authors published their measurements as plotted markers. The extractor reads those markers from their PDF. This directory distributes fitted summaries for each strip and aggregate comparisons. The underlying instrument output and individual strip lengths are unavailable here. [Published figure and source notes](SOURCES.md)
 
 ## Reproduction
 
