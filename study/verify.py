@@ -2,6 +2,7 @@
 import csv
 from pathlib import Path
 from statistics import mean
+from math import isclose
 
 HERE = Path(__file__).resolve().parent
 with (HERE / "strip_results.csv").open() as stream:
@@ -26,6 +27,17 @@ for window, pair in (("1/2", (0.731, 0.693)), ("2/3", (0.805, 0.859))):
     observed = tuple(round(mean(errors[strip, window, method] for strip in strips), 3)
                      for method in ("two heights", "height + angle"))
     assert observed == pair
+# The influence table reports the signed share of the first window's net change.
+first_window = {strip: errors[strip, "1/2", "two heights"] - errors[strip, "1/2", "height + angle"]
+                for strip in strips}
+with (HERE / "specimen_influence.csv").open(newline="") as stream:
+    influence = list(csv.DictReader(stream))
+assert len(influence) == len(strips) and {r["omitted_specimen"] for r in influence} == set(strips)
+for row in influence:
+    strip = row["omitted_specimen"]
+    share = 100 * first_window[strip] / sum(first_window.values())
+    assert isclose(share, float(row["omitted_pct_of_net_change"]), abs_tol=1e-9)
+assert round(100 * first_window["s1-1"] / sum(first_window.values())) == 93
 with (HERE / "reading_sensitivity.csv").open() as stream:
     signed = [-100 * float(row["dual_minus_height"]) for row in csv.DictReader(stream)]
 assert len(signed) == 8 and sum(x > 0 for x in signed) == sum(x < 0 for x in signed) == 4
